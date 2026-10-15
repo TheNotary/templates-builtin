@@ -19,7 +19,7 @@ param capacity int
 param modelFormat string = 'Microsoft'
 
 @description('Model name.')
-param modelName string = 'Foo Bar'
+param modelName string = 'gpt-6-luna'
 
 @description('Model version.')
 param modelVersion string = '1'

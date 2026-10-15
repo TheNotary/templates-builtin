@@ -174,9 +174,8 @@ RSpec.describe AzdSupport::Configuration do
 
       config.ensure_azd_defaults!
 
-      expect(config["DECISION_CAPACITY"]).to eq("10")
       expect(config).to have_received(:_sh_capture).with(
-        "azd env set DECISION_CAPACITY 10"
+        "azd env set AZURE_ENV_NAME dev"
       )
     end
   end

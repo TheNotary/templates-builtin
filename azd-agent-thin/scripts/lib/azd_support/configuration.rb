@@ -32,7 +32,6 @@ module AzdSupport
       "FOUNDRY_RESOURCE_GROUP_NAME" => { source: :azd },
       "FOUNDRY_ENDPOINT"         => { source: :azd },
       "MODEL_DEPLOYMENT_NAME" => { source: :azd },
-      "DECISION_CAPACITY"        => { source: :azd, default: "10" },
       "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/foo-bar-example/" },
       "ADDITIONAL_SPA_REDIRECT"  => { source: :azd, default: "" },
       "AZURE_RESOURCE_GROUP"     => { source: :azd },
