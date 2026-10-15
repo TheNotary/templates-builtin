@@ -62,8 +62,8 @@ foo-bar/
 │   ├── main.bicep                     # azd entry point: model deployment (deployment stack)
 │   │
 │   ├── modules/
-│   │   ├── decision-deployment.bicep  # accounts/deployments on the existing Foundry account
-│   │   └── decision-deployment.bicep  # Model deployment on the shared Foundry account
+│   │   ├── model-deployment.bicep  # accounts/deployments on the existing Foundry account
+│   │   └── model-deployment.bicep  # Model deployment on the shared Foundry account
 │   │
 │   └── identity/
 │       ├── app-registration.bicep     # Entra SPA app registration (Graph)

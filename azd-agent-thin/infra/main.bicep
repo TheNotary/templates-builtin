@@ -28,7 +28,7 @@ param decisionSkuName string = 'GlobalStandard'
 @minValue(1)
 param decisionCapacity int = 60
 
-module decisionDeployment './modules/decision-deployment.bicep' = {
+module decisionDeployment './modules/model-deployment.bicep' = {
   name: 'foo-bar-${decisionDeploymentName}'
   scope: resourceGroup(foundryResourceGroupName)
   params: {
