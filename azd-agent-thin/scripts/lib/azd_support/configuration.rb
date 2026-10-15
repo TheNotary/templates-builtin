@@ -36,14 +36,6 @@ module AzdSupport
       "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/foo-bar-example/" },
       "ADDITIONAL_SPA_REDIRECT"  => { source: :azd, default: "" },
       "AZURE_RESOURCE_GROUP"     => { source: :azd },
-      "DECISION_PROXY_URL"       => { source: :azd, default: "" },
-      "DASHBOARD_URL"            => { source: :azd },
-
-      # --- anonymous mode inputs (`azd env set`, read by main.bicepparam) ---
-      "ANONYMOUS_MODE"           => { source: :azd, default: "false" },
-      "ANONYMOUS_CORS_ORIGINS"   => { source: :azd, default: "https://ghworkacc.github.io,http://localhost:5173" },
-      "ANONYMOUS_RATE_LIMIT_PER_MINUTE" => { source: :azd, default: "5" },
-
       # --- set by the postprovision hook (Provisioning::RegisterSpaApp) ---
       "ENTRA_CLIENT_ID"          => { source: :azd },
 

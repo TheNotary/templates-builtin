@@ -7,20 +7,14 @@ export const config = {
     tenantId: env.VITE_ENTRA_TENANT_ID ?? '',
     foundryEndpoint: (env.VITE_FOUNDRY_ENDPOINT ?? '').replace(/\/+$/, ''),
     deploymentName: env.VITE_MODEL_DEPLOYMENT ?? '',
-    // Anonymous mode skips sign-in and calls the rate-limited Function proxy.
-    anonymousMode: (env.VITE_ANONYMOUS_MODE ?? '').trim().toLowerCase() === 'true',
 };
 
-const required = config.anonymousMode
-    ? {
-          VITE_MODEL_DEPLOYMENT: config.deploymentName,
-      }
-    : {
-          VITE_ENTRA_CLIENT_ID: config.clientId,
-          VITE_ENTRA_TENANT_ID: config.tenantId,
-          VITE_FOUNDRY_ENDPOINT: config.foundryEndpoint,
-          VITE_MODEL_DEPLOYMENT: config.deploymentName,
-      };
+const required = {
+    VITE_ENTRA_CLIENT_ID: config.clientId,
+    VITE_ENTRA_TENANT_ID: config.tenantId,
+    VITE_FOUNDRY_ENDPOINT: config.foundryEndpoint,
+    VITE_MODEL_DEPLOYMENT: config.deploymentName,
+};
 
 export const missingConfig = Object.entries(required)
     .filter(([, value]) => !value)

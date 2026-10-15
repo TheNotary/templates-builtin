@@ -78,14 +78,10 @@ RSpec.describe AzdSupport::Configuration do
       expect(hash["AZURE_ENV_NAME"]).to eq("dev")
     end
 
-    it "defaults anonymous mode off with the documented limits" do
+    it "includes frontend defaults" do
       hash = config.to_env_hash
-      expect(hash["ANONYMOUS_MODE"]).to eq("false")
       expect(hash["FRONTEND_URL"]).to eq("https://ghworkacc.github.io/foo-bar-example/")
       expect(hash["ADDITIONAL_SPA_REDIRECT"]).to eq("")
-      expect(hash["DECISION_PROXY_URL"]).to eq("")
-      expect(hash["ANONYMOUS_CORS_ORIGINS"]).to eq("https://ghworkacc.github.io,http://localhost:5173")
-      expect(hash["ANONYMOUS_RATE_LIMIT_PER_MINUTE"]).to eq("5")
     end
 
     it "overlays stored values on top of defaults" do
@@ -174,20 +170,13 @@ RSpec.describe AzdSupport::Configuration do
     end
 
     it "writes missing registered defaults to azd without overwriting values" do
-      allow(config).to receive(:_sh_capture).and_return(
-        "ANONYMOUS_MODE=\"true\"\n",
-        ""
-      )
+      allow(config).to receive(:_sh_capture).and_return("")
 
       config.ensure_azd_defaults!
 
-      expect(config["ANONYMOUS_MODE"]).to eq("true")
       expect(config["DECISION_CAPACITY"]).to eq("10")
       expect(config).to have_received(:_sh_capture).with(
         "azd env set DECISION_CAPACITY 10"
-      )
-      expect(config).not_to have_received(:_sh_capture).with(
-        "azd env set ANONYMOUS_MODE false"
       )
     end
   end

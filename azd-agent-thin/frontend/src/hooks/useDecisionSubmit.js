@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { config } from '../config.js';
-import {
-    RateLimitError,
-    buildDecisionRequest,
-    parseDecisionResponse,
-} from '../api/decisionClient.js';
+import { buildDecisionRequest, parseDecisionResponse } from '../api/decisionClient.js';
 
-// Form submission state shared by both apps. `decide(body)` sends the request
-// and resolves with the raw response payload.
+// Form submission state shared by the app. `decide(body)` sends the request and
+// resolves with the raw response payload.
 export function useDecisionSubmit(decide) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
@@ -25,8 +21,7 @@ export function useDecisionSubmit(decide) {
             const payload = await decide(body);
             setResult(parseDecisionResponse(payload, questionsByKey));
         } catch (e) {
-            // The anonymous app explains rate limits in a modal instead.
-            if (!(e instanceof RateLimitError)) setError(e.message || String(e));
+            setError(e.message || String(e));
         } finally {
             setBusy(false);
         }

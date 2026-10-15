@@ -59,11 +59,11 @@ foo-bar/
 ├── azure.yaml                         # azd project definition (infra, deployment stack settings, hooks)
 │
 ├── infra/
-│   ├── main.bicep                     # azd entry point: model deployment + anonymous proxy (deployment stack)
+│   ├── main.bicep                     # azd entry point: model deployment (deployment stack)
 │   │
 │   ├── modules/
 │   │   ├── decision-deployment.bicep  # accounts/deployments on the existing Foundry account
-│   │   └── foundry-role-assignment.bicep # Function identity -> Cognitive Services User
+│   │   └── decision-deployment.bicep  # Model deployment on the shared Foundry account
 │   │
 │   └── identity/
 │       ├── app-registration.bicep     # Entra SPA app registration (Graph)

@@ -5,7 +5,6 @@
   "insightsActionGroups": "ag-",
   "insightsActivityLogAlerts": "alert-",
   "insightsComponents": "appi-",
-  "portalDashboards": "dash-",
   "webServerFarms": "plan-",
   "webSitesFunctions": "func-",
   "keyVaultVaults": "kv-",

@@ -9,7 +9,7 @@ const attachmentUrls = import.meta.glob('../../assets/attachments/*.{png,jpg,jpe
     query: '?url',
 });
 
-// Header, sample picker and main area shared by the signed-in and anonymous
+// Header, sample picker and main area for the application.
 // apps. `children` is called with the selected sample.
 export default function AppLayout({ headerActions, onSampleChange, children }) {
     const [sampleIndex, setSampleIndex] = useState(0);

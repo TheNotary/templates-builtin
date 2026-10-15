@@ -1,10 +1,9 @@
 targetScope = 'subscription'
 
 // azd deploys this template as a deployment stack (azure.yaml
-// infra.deploymentStacks). The stack manages the model deployment, the
-// anonymous proxy's resource group (and everything in it), and the proxy's
-// role assignment on the Foundry account. The shared Foundry account and its
-// resource group are referenced, never declared, so `azd down` leaves them.
+// infra.deploymentStacks). The stack manages the model deployment. The shared
+// Foundry account and its resource group are referenced, never declared, so
+// `azd down` leaves them.
 //
 // The Entra app registration lives in identity/app-registration.bicep because
 // deployment stacks don't support the Microsoft Graph extension.
@@ -29,39 +28,6 @@ param decisionSkuName string = 'GlobalStandard'
 @minValue(1)
 param decisionCapacity int = 60
 
-@description('azd environment name; names the resource group for the anonymous proxy.')
-param environmentName string
-
-@description('Location for the anonymous proxy resources.')
-param location string
-
-@description('Allow unauthenticated, rate-limited use through the Function app proxy.')
-param anonymousMode bool = false
-
-@description('Browser origins allowed to call the anonymous proxy.')
-param anonymousCorsOrigins array = [
-  'https://ghworkacc.github.io'
-  'http://localhost:5173'
-]
-
-@description('Anonymous decision requests allowed per client IP per minute.')
-@minValue(1)
-param rateLimitPerMinute int = 5
-
-var abbrs = loadJsonContent('abbreviations.json')
-// The project name keeps this token distinct from other azd projects that use
-// the same environment name and location in this subscription.
-var resourceToken = toLower(uniqueString(subscription().id, 'foo-bar', environmentName, location))
-var tags = {
-  'azd-env-name': environmentName
-}
-
-resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
-  name: '${abbrs.resourcesResourceGroups}foo-bar-${environmentName}'
-  location: location
-  tags: tags
-}
-
 module decisionDeployment './modules/decision-deployment.bicep' = {
   name: 'foo-bar-${decisionDeploymentName}'
   scope: resourceGroup(foundryResourceGroupName)
@@ -82,6 +48,3 @@ module decisionDeployment './modules/decision-deployment.bicep' = {
 output AZURE_TENANT_ID string = tenant().tenantId
 output FOUNDRY_ENDPOINT string = decisionDeployment.outputs.endpoint
 output MODEL_DEPLOYMENT_NAME string = decisionDeployment.outputs.deploymentName
-output AZURE_RESOURCE_GROUP string = rg.name
-output DECISION_PROXY_URL string = 'https://${anonymousApi.outputs.defaultHostName}/api'
-output DASHBOARD_URL string = 'https://portal.azure.com/#@${tenant().tenantId}/dashboard/arm${dashboard.outputs.id}'
