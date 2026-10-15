@@ -1,0 +1,17 @@
+static_repo/*
+!static_repo/.keep
+# azd environment metadata
+.azure/
+
+# Secrets (never commit)
+secrets/
+
+# Compiled Bicep ARM template
+infra/main.json
+
+# Ruby gem build artifacts
+scripts/*.gem
+scripts/Gemfile.lock
+
+logs/
+!logs/.keep
