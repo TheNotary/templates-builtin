@@ -1,35 +1,12 @@
 import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from '@azure/msal-react';
-import { InteractionRequiredAuthError, InteractionStatus } from '@azure/msal-browser';
+import { InteractionStatus } from '@azure/msal-browser';
 import { loginRequest } from './authConfig.js';
-import { config } from './config.js';
-import { requestDecision } from './api/decisionClient.js';
 import AppLayout from './components/AppLayout.jsx';
-import DecisionForm from './components/DecisionForm.jsx';
-import { useDecisionSubmit } from './hooks/useDecisionSubmit.js';
+import ChatInterface from './components/ChatInterface.jsx';
 
 export default function App() {
     const { instance, accounts, inProgress } = useMsal();
     const account = instance.getActiveAccount() ?? accounts[0] ?? null;
-
-    async function getAccessToken() {
-        try {
-            const { accessToken } = await instance.acquireTokenSilent({ ...loginRequest, account });
-            return accessToken;
-        } catch (e) {
-            if (e instanceof InteractionRequiredAuthError) {
-                await instance.acquireTokenRedirect({ ...loginRequest, account });
-            }
-            throw e;
-        }
-    }
-
-    const decision = useDecisionSubmit(async (body) =>
-        requestDecision({
-            endpoint: config.foundryEndpoint,
-            accessToken: await getAccessToken(),
-            body,
-        }),
-    );
 
     const headerActions = (
         <AuthenticatedTemplate>
@@ -41,39 +18,29 @@ export default function App() {
     );
 
     return (
-        <AppLayout headerActions={headerActions} onSampleChange={decision.reset}>
-            {(sample) => (
-                <>
-                    <UnauthenticatedTemplate>
-                        <section className="sign-in">
-                            <p>
-                                Sign in with your Microsoft Entra account to call the model on
-                                Microsoft Foundry.
-                            </p>
-                            <button
-                                type="button"
-                                className="primary"
-                                disabled={inProgress !== InteractionStatus.None}
-                                onClick={() => instance.loginRedirect(loginRequest)}
-                            >
-                                Sign in
-                            </button>
-                        </section>
-                    </UnauthenticatedTemplate>
+        <AppLayout headerActions={headerActions}>
+            <>
+                <UnauthenticatedTemplate>
+                    <section className="sign-in">
+                        <p>
+                            Sign in with your Microsoft Entra account to call the model on Microsoft
+                            Foundry.
+                        </p>
+                        <button
+                            type="button"
+                            className="primary"
+                            disabled={inProgress !== InteractionStatus.None}
+                            onClick={() => instance.loginRedirect(loginRequest)}
+                        >
+                            Sign in
+                        </button>
+                    </section>
+                </UnauthenticatedTemplate>
 
-                    <AuthenticatedTemplate>
-                        <DecisionForm
-                            key={sample.name}
-                            onSubmit={decision.submit}
-                            initialState={sample.form}
-                            busy={decision.busy}
-                            error={decision.error}
-                            result={decision.result}
-                            onDismissResult={decision.dismissResult}
-                        />
-                    </AuthenticatedTemplate>
-                </>
-            )}
+                <AuthenticatedTemplate>
+                    <ChatInterface />
+                </AuthenticatedTemplate>
+            </>
         </AppLayout>
     );
 }
