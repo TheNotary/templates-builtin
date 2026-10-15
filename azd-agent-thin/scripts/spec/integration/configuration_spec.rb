@@ -20,8 +20,8 @@ RSpec.describe "Configuration Integration", integration: true do
       expect(value).to match(%r{\Ahttps://[^/]+\z})
     end
 
-    it "populates DECISION_DEPLOYMENT_NAME" do
-      expect(config["DECISION_DEPLOYMENT_NAME"]).not_to be_nil
+    it "populates MODEL_DEPLOYMENT_NAME" do
+      expect(config["MODEL_DEPLOYMENT_NAME"]).not_to be_nil
     end
 
     it "records :azd in loaded_sources" do

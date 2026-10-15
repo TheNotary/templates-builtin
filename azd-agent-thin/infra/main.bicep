@@ -73,42 +73,6 @@ module decisionDeployment './modules/decision-deployment.bicep' = {
   }
 }
 
-module anonymousApi './modules/anonymous-api.bicep' = {
-  name: 'foo-bar-anonymous-api'
-  scope: rg
-  params: {
-    location: location
-    tags: tags
-    resourceToken: resourceToken
-    anonymousMode: anonymousMode
-    corsAllowedOrigins: anonymousCorsOrigins
-    rateLimitPerMinute: rateLimitPerMinute
-    foundryEndpoint: decisionDeployment.outputs.endpoint
-    decisionDeploymentName: decisionDeployment.outputs.deploymentName
-  }
-}
-
-module foundryAccess './modules/foundry-role-assignment.bicep' = {
-  name: 'foo-bar-foundry-access'
-  scope: resourceGroup(foundryResourceGroupName)
-  params: {
-    accountName: foundryAccountName
-    principalId: anonymousApi.outputs.principalId
-  }
-}
-
-module dashboard './modules/dashboard.bicep' = {
-  name: 'foo-bar-dashboard'
-  scope: rg
-  params: {
-    location: location
-    tags: tags
-    name: '${abbrs.portalDashboards}${resourceToken}'
-    title: 'foo-bar (${environmentName}) anonymous requests'
-    appInsightsId: anonymousApi.outputs.appInsightsId
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Outputs
 //
@@ -117,8 +81,7 @@ module dashboard './modules/dashboard.bicep' = {
 // ---------------------------------------------------------------------------
 output AZURE_TENANT_ID string = tenant().tenantId
 output FOUNDRY_ENDPOINT string = decisionDeployment.outputs.endpoint
-output DECISION_DEPLOYMENT_NAME string = decisionDeployment.outputs.deploymentName
+output MODEL_DEPLOYMENT_NAME string = decisionDeployment.outputs.deploymentName
 output AZURE_RESOURCE_GROUP string = rg.name
-output ANONYMOUS_FUNCTION_APP_NAME string = anonymousApi.outputs.functionAppName
 output DECISION_PROXY_URL string = 'https://${anonymousApi.outputs.defaultHostName}/api'
 output DASHBOARD_URL string = 'https://portal.azure.com/#@${tenant().tenantId}/dashboard/arm${dashboard.outputs.id}'

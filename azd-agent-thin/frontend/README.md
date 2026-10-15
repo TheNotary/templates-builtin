@@ -10,7 +10,7 @@ The `azd provision` postprovision hook writes `.env.local` from [.env.template](
 VITE_ENTRA_CLIENT_ID=<app registration client id>
 VITE_ENTRA_TENANT_ID=<tenant id>
 VITE_FOUNDRY_ENDPOINT=https://the-new-foundry.services.ai.azure.com
-VITE_DECISION_DEPLOYMENT=foo-bar-deployment
+VITE_MODEL_DEPLOYMENT=foo-bar-deployment
 ```
 
 ## Run the dev server

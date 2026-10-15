@@ -31,12 +31,11 @@ module AzdSupport
       "AZURE_LOCATION"           => { source: :azd, default: "eastus2" },
       "FOUNDRY_RESOURCE_GROUP_NAME" => { source: :azd },
       "FOUNDRY_ENDPOINT"         => { source: :azd },
-      "DECISION_DEPLOYMENT_NAME" => { source: :azd },
+      "MODEL_DEPLOYMENT_NAME" => { source: :azd },
       "DECISION_CAPACITY"        => { source: :azd, default: "10" },
       "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/foo-bar-example/" },
       "ADDITIONAL_SPA_REDIRECT"  => { source: :azd, default: "" },
       "AZURE_RESOURCE_GROUP"     => { source: :azd },
-      "ANONYMOUS_FUNCTION_APP_NAME" => { source: :azd },
       "DECISION_PROXY_URL"       => { source: :azd, default: "" },
       "DASHBOARD_URL"            => { source: :azd },
 

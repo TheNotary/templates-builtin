@@ -4,10 +4,10 @@ import { loadEnv } from 'vite';
 export default function setup(project) {
     const env = loadEnv(project.vite.config.mode, project.config.root, 'VITE_');
     const endpoint = (env.VITE_FOUNDRY_ENDPOINT ?? '').replace(/\/+$/, '');
-    const deploymentName = env.VITE_DECISION_DEPLOYMENT ?? '';
+    const deploymentName = env.VITE_MODEL_DEPLOYMENT ?? '';
     const missing = Object.entries({
         VITE_FOUNDRY_ENDPOINT: endpoint,
-        VITE_DECISION_DEPLOYMENT: deploymentName,
+        VITE_MODEL_DEPLOYMENT: deploymentName,
     })
         .filter(([, value]) => !value)
         .map(([name]) => name);

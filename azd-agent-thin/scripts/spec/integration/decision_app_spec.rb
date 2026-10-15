@@ -62,11 +62,11 @@ RSpec.describe "Decision app", integration: true do
   before(:all) do
     @config = AzdSupport::Configuration.new
     @config.load_azd!
-    @config.validate!("AZURE_TENANT_ID", "FOUNDRY_ENDPOINT", "DECISION_DEPLOYMENT_NAME", "ENTRA_CLIENT_ID")
+    @config.validate!("AZURE_TENANT_ID", "FOUNDRY_ENDPOINT", "MODEL_DEPLOYMENT_NAME", "ENTRA_CLIENT_ID")
   end
 
   def endpoint = @config["FOUNDRY_ENDPOINT"]
-  def deployment_name = @config["DECISION_DEPLOYMENT_NAME"]
+  def deployment_name = @config["MODEL_DEPLOYMENT_NAME"]
   def client_id = @config["ENTRA_CLIENT_ID"]
 
   describe "frontend" do

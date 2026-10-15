@@ -10,8 +10,8 @@ RSpec.describe AzdSupport::Configuration do
     end
 
     it "returns the stored value when set" do
-      config.set("DECISION_DEPLOYMENT_NAME", "foo-bar-deployment")
-      expect(config["DECISION_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
+      config.set("MODEL_DEPLOYMENT_NAME", "foo-bar-deployment")
+      expect(config["MODEL_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
     end
 
     it "returns the registered default when no value is stored" do
@@ -90,10 +90,10 @@ RSpec.describe AzdSupport::Configuration do
 
     it "overlays stored values on top of defaults" do
       config.set("AZURE_ENV_NAME", "staging")
-      config.set("DECISION_DEPLOYMENT_NAME", "foo-bar-deployment")
+      config.set("MODEL_DEPLOYMENT_NAME", "foo-bar-deployment")
       hash = config.to_env_hash
       expect(hash["AZURE_ENV_NAME"]).to eq("staging")
-      expect(hash["DECISION_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
+      expect(hash["MODEL_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
     end
 
     it "includes dynamically set keys not in KEYS registry" do
@@ -138,14 +138,14 @@ RSpec.describe AzdSupport::Configuration do
     it "parses KEY=VALUE lines from azd output" do
       azd_output = <<~SH
         FOUNDRY_ENDPOINT="https://the-new-foundry.services.ai.azure.com"
-        DECISION_DEPLOYMENT_NAME="foo-bar-deployment"
+        MODEL_DEPLOYMENT_NAME="foo-bar-deployment"
         AZURE_ENV_NAME="dev"
       SH
       allow(config).to receive(:_sh_capture).and_return(azd_output)
       config.load_azd!
 
       expect(config["FOUNDRY_ENDPOINT"]).to eq("https://the-new-foundry.services.ai.azure.com")
-      expect(config["DECISION_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
+      expect(config["MODEL_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
     end
 
     it "handles single-quoted values" do

@@ -9,7 +9,7 @@ RSpec.describe AzdSupport::Provisioning::WriteFrontendEnv do
     c.set("ENTRA_CLIENT_ID", "client-123")
     c.set("AZURE_TENANT_ID", "tenant-456")
     c.set("FOUNDRY_ENDPOINT", "https://the-new-foundry.services.ai.azure.com")
-    c.set("DECISION_DEPLOYMENT_NAME", "foo-bar-deployment")
+    c.set("MODEL_DEPLOYMENT_NAME", "foo-bar-deployment")
     c
   end
 
@@ -24,7 +24,7 @@ RSpec.describe AzdSupport::Provisioning::WriteFrontendEnv do
       "VITE_ENTRA_CLIENT_ID=client-123",
       "VITE_ENTRA_TENANT_ID=tenant-456",
       "VITE_FOUNDRY_ENDPOINT=https://the-new-foundry.services.ai.azure.com",
-      "VITE_DECISION_DEPLOYMENT=foo-bar-deployment"
+      "VITE_MODEL_DEPLOYMENT=foo-bar-deployment"
     )
   end
 
@@ -60,7 +60,7 @@ RSpec.describe AzdSupport::Provisioning::WriteFrontendEnv do
       ENTRA_CLIENT_ID="from-azd"
       AZURE_TENANT_ID="tenant"
       FOUNDRY_ENDPOINT="https://foundry.example"
-      DECISION_DEPLOYMENT_NAME="dep"
+      MODEL_DEPLOYMENT_NAME="dep"
     SH
 
     described_class.run(output: output.path)
