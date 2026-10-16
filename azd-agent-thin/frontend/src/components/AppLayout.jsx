@@ -6,7 +6,7 @@ export default function AppLayout({ headerActions, children }) {
                 {headerActions}
             </header>
 
-            <main>{children()}</main>
+            <main>{children}</main>
         </div>
     );
 }

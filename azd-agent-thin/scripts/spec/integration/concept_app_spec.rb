@@ -10,29 +10,24 @@ require "azd_support"
 # End-to-end check of a provisioned environment (run `azd up` first):
 #   - the production build of the frontend is served and wired to the azd outputs
 #   - the Entra app registration allows the browser sign-in + API call
-#   - the Foo Bar deployment answers authenticated requests
+#   - the Foo Bar deployment answers authenticated Responses API requests with a JSON schema
 #
 # Instead of a browser MSAL sign-in, API calls use an `az` CLI token for the
 # same audience (https://cognitiveservices.azure.com) the SPA requests.
-module DecisionAppSpec
+module ConceptAppSpec
   FRONTEND_DIR = File.join(AzdSupport::Helpers::REPO_ROOT, "frontend")
   DEV_ORIGIN = "http://localhost:5173"
   COGNITIVE_SERVICES_RESOURCE = "https://cognitiveservices.azure.com"
   COGNITIVE_SERVICES_APP_ID = "7d312290-28c8-473c-a0ed-8e53749b6d6d"
 
-  QUESTION = "In what way has the customer's question been responded?"
-  CHOICES = {
-    "answered" => "Answered",
-    "promised_to_answer" => "Promised to answer",
-    "changed_subject" => "Changed subject",
-  }.freeze
-  STATE = <<~STATE.strip
-    Customer: I'm having trouble setting up my model deployment.  It says "error - name included a reserved word"
-    Agent: The default deployment unfortunately used a reserved word.  To work around the issue, you need to create a custom deployment and provide it an alternative name (e.g. 'msft-decidobot-threesixtyfive').
-  STATE
+  # Headers the browser sends with the OpenAI JS SDK.
+  REQUEST_HEADERS = "authorization,content-type,x-stainless-lang,x-stainless-retry-count,x-stainless-timeout"
+  INSTRUCTIONS = "Show the user a JSON schema that represents the hierarchy and relationships of the concepts specified. " \
+                 "Reply with a single JSON object: a JSON Schema (draft 2020-12)."
+  CONCEPTS = %w[library author book chapter page paragraph sentence].freeze
 end
 
-RSpec.describe "Decision app", integration: true do
+RSpec.describe "Concept hierarchy app", integration: true do
   def capture!(*cmd, **opts)
     output, process_status = Open3.capture2e(*cmd, **opts)
     raise "#{cmd.join(" ")} failed:\n#{output}" unless process_status.success?
@@ -71,13 +66,13 @@ RSpec.describe "Decision app", integration: true do
 
   describe "frontend" do
     before(:all) do
-      capture!("pnpm", "build", chdir: DecisionAppSpec::FRONTEND_DIR)
+      capture!("pnpm", "build", chdir: ConceptAppSpec::FRONTEND_DIR)
 
       port = free_port
       @base_url = "http://127.0.0.1:#{port}"
       @server_pid = Process.spawn(
         "pnpm", "exec", "vite", "preview", "--host", "127.0.0.1", "--port", port.to_s, "--strictPort",
-        chdir: DecisionAppSpec::FRONTEND_DIR, out: File::NULL, err: File::NULL, pgroup: true
+        chdir: ConceptAppSpec::FRONTEND_DIR, out: File::NULL, err: File::NULL, pgroup: true
       )
       @index = wait_for_http("#{@base_url}/")
     end
@@ -109,59 +104,70 @@ RSpec.describe "Decision app", integration: true do
     it "is registered as an Entra SPA for the local dev origin" do
       app = JSON.parse(capture!("az", "ad", "app", "show", "--id", client_id, "-o", "json"))
 
-      expect(app.dig("spa", "redirectUris")).to include(DecisionAppSpec::DEV_ORIGIN)
+      expect(app.dig("spa", "redirectUris")).to include(ConceptAppSpec::DEV_ORIGIN)
       expect(app["requiredResourceAccess"].map { |r| r["resourceAppId"] })
-        .to include(DecisionAppSpec::COGNITIVE_SERVICES_APP_ID)
+        .to include(ConceptAppSpec::COGNITIVE_SERVICES_APP_ID)
     end
 
-    it "is allowed by Foundry CORS to call the decision API" do
-      uri = URI("#{endpoint}/providers/microsoft/v1/systemone")
+    it "is allowed by Foundry CORS to call the Responses API" do
+      uri = URI("#{endpoint}/openai/v1/responses")
       preflight = Net::HTTPGenericRequest.new("OPTIONS", false, true, uri.request_uri)
-      preflight["Origin"] = DecisionAppSpec::DEV_ORIGIN
+      preflight["Origin"] = ConceptAppSpec::DEV_ORIGIN
       preflight["Access-Control-Request-Method"] = "POST"
-      preflight["Access-Control-Request-Headers"] = "authorization,content-type"
+      preflight["Access-Control-Request-Headers"] = ConceptAppSpec::REQUEST_HEADERS
 
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(preflight) }
 
-      expect(response["Access-Control-Allow-Origin"]).to eq("*").or eq(DecisionAppSpec::DEV_ORIGIN)
+      expect(response["Access-Control-Allow-Origin"]).to eq("*").or eq(ConceptAppSpec::DEV_ORIGIN)
     end
   end
 
-  describe "decision API" do
-    def decide(token:)
-      uri = URI("#{endpoint}/providers/microsoft/v1/systemone")
+  describe "Responses API" do
+    def respond(token:)
+      uri = URI("#{endpoint}/openai/v1/responses")
       request = Net::HTTP::Post.new(uri)
       request["Content-Type"] = "application/json"
       request["Authorization"] = "Bearer #{token}" if token
       request.body = {
         model: deployment_name,
-        state: DecisionAppSpec::STATE,
-        questions: {
-          decision: { type: "choice", instructions: DecisionAppSpec::QUESTION, criteria: DecisionAppSpec::CHOICES },
-        },
+        input: [
+          { role: "developer", content: ConceptAppSpec::INSTRUCTIONS },
+          { role: "user", content: ConceptAppSpec::CONCEPTS.join(", ") },
+        ],
+        text: { format: { type: "json_object" } },
+        store: false,
       }.to_json
 
-      Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 60) { |http| http.request(request) }
+      Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 120) { |http| http.request(request) }
+    end
+
+    def output_text(body)
+      body.fetch("output")
+          .select { |item| item["type"] == "message" }
+          .flat_map { |item| item["content"] }
+          .select { |part| part["type"] == "output_text" }
+          .map { |part| part["text"] }
+          .join
     end
 
     it "rejects unauthenticated requests" do
-      expect(decide(token: nil).code).to eq("401")
+      expect(respond(token: nil).code).to eq("401")
     end
 
-    it "answers the demo question with the deployed model" do
+    it "returns a JSON schema for the example concepts" do
       token = capture!(
-        "az", "account", "get-access-token", "--resource", DecisionAppSpec::COGNITIVE_SERVICES_RESOURCE,
+        "az", "account", "get-access-token", "--resource", ConceptAppSpec::COGNITIVE_SERVICES_RESOURCE,
         "--query", "accessToken", "-o", "tsv"
       )
 
-      response = decide(token: token)
+      response = respond(token: token)
       expect(response.code).to eq("200"), response.body
 
-      answer = JSON.parse(response.body).dig("answers", "decision")
-      expect(answer["choice"]).to eq("answered")
-      expect(answer["confidence"]).to be > 0.5
-      expect(answer["probabilities"].keys).to match_array(DecisionAppSpec::CHOICES.keys)
-      expect(answer["probabilities"].values.sum).to be_within(0.01).of(1.0)
+      text = output_text(JSON.parse(response.body))
+      schema = JSON.parse(text)
+      expect(schema).to be_a(Hash)
+      expect(schema["$schema"]).to match(/json-schema\.org/)
+      ConceptAppSpec::CONCEPTS.each { |concept| expect(text.downcase).to include(concept) }
     end
   end
 end
