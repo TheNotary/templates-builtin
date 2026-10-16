@@ -22,6 +22,10 @@ RSpec.describe AzdSupport::Configuration do
       expect(config["FOUNDRY_RESOURCE_GROUP_NAME"]).to be_nil
     end
 
+    it "does not default the shared Foundry account" do
+      expect(config["FOUNDRY_ACCOUNT_NAME"]).to be_nil
+    end
+
     it "prefers stored value over default" do
       config.set("AZURE_ENV_NAME", "prod")
       expect(config["AZURE_ENV_NAME"]).to eq("prod")
@@ -133,14 +137,16 @@ RSpec.describe AzdSupport::Configuration do
   describe "#load_azd!" do
     it "parses KEY=VALUE lines from azd output" do
       azd_output = <<~SH
-        FOUNDRY_ENDPOINT="https://the-new-foundry.services.ai.azure.com"
+        FOUNDRY_ACCOUNT_NAME="foundry-example"
+        FOUNDRY_ENDPOINT="https://foundry-example.services.ai.azure.com"
         MODEL_DEPLOYMENT_NAME="foo-bar-deployment"
         AZURE_ENV_NAME="dev"
       SH
       allow(config).to receive(:_sh_capture).and_return(azd_output)
       config.load_azd!
 
-      expect(config["FOUNDRY_ENDPOINT"]).to eq("https://the-new-foundry.services.ai.azure.com")
+      expect(config["FOUNDRY_ACCOUNT_NAME"]).to eq("foundry-example")
+      expect(config["FOUNDRY_ENDPOINT"]).to eq("https://foundry-example.services.ai.azure.com")
       expect(config["MODEL_DEPLOYMENT_NAME"]).to eq("foo-bar-deployment")
     end
 

@@ -12,30 +12,30 @@ targetScope = 'subscription'
 param foundryResourceGroupName string
 
 @description('Name of the existing, shared Foundry (AIServices) account.')
-param foundryAccountName string = 'the-new-foundry'
+param foundryAccountName string
 
 @description('Model deployment name. Must not contain reserved words such as "Microsoft".')
-param decisionDeploymentName string = 'foo-bar-deployment'
+param modelDeploymentName string = 'foo-bar-deployment'
 
 @description('Model deployment SKU.')
 @allowed([
   'GlobalStandard'
   'DataZoneStandard'
 ])
-param decisionSkuName string = 'GlobalStandard'
+param modelSkuName string = 'DataZoneStandard'
 
 @description('Model deployment capacity (1 unit = 1 request per 60 seconds).')
 @minValue(1)
-param decisionCapacity int = 60
+param modelCapacity int = 10
 
-module decisionDeployment './modules/model-deployment.bicep' = {
-  name: 'foo-bar-${decisionDeploymentName}'
+module modelDeployment './modules/model-deployment.bicep' = {
+  name: 'foo-bar-${modelDeploymentName}'
   scope: resourceGroup(foundryResourceGroupName)
   params: {
     accountName: foundryAccountName
-    deploymentName: decisionDeploymentName
-    skuName: decisionSkuName
-    capacity: decisionCapacity
+    deploymentName: modelDeploymentName
+    skuName: modelSkuName
+    capacity: modelCapacity
   }
 }
 
@@ -46,5 +46,6 @@ module decisionDeployment './modules/model-deployment.bicep' = {
 // and in `azd env get-values`.
 // ---------------------------------------------------------------------------
 output AZURE_TENANT_ID string = tenant().tenantId
-output FOUNDRY_ENDPOINT string = decisionDeployment.outputs.endpoint
-output MODEL_DEPLOYMENT_NAME string = decisionDeployment.outputs.deploymentName
+output FOUNDRY_ACCOUNT_NAME string = foundryAccountName
+output FOUNDRY_ENDPOINT string = modelDeployment.outputs.endpoint
+output MODEL_DEPLOYMENT_NAME string = modelDeployment.outputs.deploymentName

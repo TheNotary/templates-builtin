@@ -8,7 +8,7 @@ RSpec.describe AzdSupport::Provisioning::WriteFrontendEnv do
     c = AzdSupport::Configuration.new
     c.set("ENTRA_CLIENT_ID", "client-123")
     c.set("AZURE_TENANT_ID", "tenant-456")
-    c.set("FOUNDRY_ENDPOINT", "https://the-new-foundry.services.ai.azure.com")
+    c.set("FOUNDRY_ENDPOINT", "https://foundry-example.services.ai.azure.com")
     c.set("MODEL_DEPLOYMENT_NAME", "foo-bar-deployment")
     c
   end
@@ -23,7 +23,7 @@ RSpec.describe AzdSupport::Provisioning::WriteFrontendEnv do
     expect(File.read(output.path)).to include(
       "VITE_ENTRA_CLIENT_ID=client-123",
       "VITE_ENTRA_TENANT_ID=tenant-456",
-      "VITE_FOUNDRY_ENDPOINT=https://the-new-foundry.services.ai.azure.com",
+      "VITE_FOUNDRY_ENDPOINT=https://foundry-example.services.ai.azure.com",
       "VITE_MODEL_DEPLOYMENT=foo-bar-deployment"
     )
   end

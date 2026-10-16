@@ -16,13 +16,13 @@ param skuName string
 param capacity int
 
 @description('Model format as reported by `az cognitiveservices account list-models`.')
-param modelFormat string = 'Microsoft'
+param modelFormat string = 'OpenAI'
 
 @description('Model name.')
 param modelName string = 'gpt-6-luna'
 
 @description('Model version.')
-param modelVersion string = '1'
+param modelVersion string = '2026-09-22'
 
 resource account 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
   name: accountName
@@ -47,5 +47,5 @@ resource deployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01
 }
 
 output deploymentName string = deployment.name
-// e.g. https://the-new-foundry.services.ai.azure.com (no trailing slash)
+// e.g. https://foundry-account-name.services.ai.azure.com (no trailing slash)
 output endpoint string = 'https://${account.properties.customSubDomainName}.services.ai.azure.com'

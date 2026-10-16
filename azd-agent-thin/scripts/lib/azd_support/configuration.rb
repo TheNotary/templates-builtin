@@ -11,7 +11,7 @@ module AzdSupport
   # Usage:
   #   config = AzdSupport::Configuration.new
   #   config.load_azd!
-  #   config["FOUNDRY_ENDPOINT"]  # => "https://the-new-foundry.services.ai.azure.com"
+  #   config["FOUNDRY_ENDPOINT"]  # => "https://foundry.example.services.ai.azure.com"
   #
   class Configuration
     # ------------------------------------------------------------------
@@ -30,6 +30,7 @@ module AzdSupport
       "AZURE_TENANT_ID"          => { source: :azd },
       "AZURE_LOCATION"           => { source: :azd, default: "eastus2" },
       "FOUNDRY_RESOURCE_GROUP_NAME" => { source: :azd },
+      "FOUNDRY_ACCOUNT_NAME"      => { source: :azd },
       "FOUNDRY_ENDPOINT"         => { source: :azd },
       "MODEL_DEPLOYMENT_NAME" => { source: :azd },
       "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/static-site-foo-bar/" },

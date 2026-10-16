@@ -101,7 +101,7 @@ describe('requestDecision', () => {
         const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => livePayload });
 
         const payload = await requestDecision({
-            endpoint: 'https://the-new-foundry.services.ai.azure.com',
+            endpoint: 'https://foundry-example.services.ai.azure.com',
             accessToken: 'tok',
             body: { model: 'm' },
             fetchImpl,
@@ -109,7 +109,7 @@ describe('requestDecision', () => {
 
         expect(payload).toBe(livePayload);
         expect(fetchImpl).toHaveBeenCalledWith(
-            'https://the-new-foundry.services.ai.azure.com/providers/microsoft/v1/systemone',
+            'https://foundry-example.services.ai.azure.com/providers/microsoft/v1/systemone',
             {
                 method: 'POST',
                 headers: { Authorization: 'Bearer tok', 'Content-Type': 'application/json' },
