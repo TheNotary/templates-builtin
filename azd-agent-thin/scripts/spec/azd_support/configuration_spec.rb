@@ -80,7 +80,7 @@ RSpec.describe AzdSupport::Configuration do
 
     it "includes frontend defaults" do
       hash = config.to_env_hash
-      expect(hash["FRONTEND_URL"]).to eq("https://ghworkacc.github.io/foo-bar-example/")
+      expect(hash["FRONTEND_URL"]).to eq("https://ghworkacc.github.io/static-site-foo-bar/")
       expect(hash["ADDITIONAL_SPA_REDIRECT"]).to eq("")
     end
 

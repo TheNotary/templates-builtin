@@ -32,7 +32,7 @@ module AzdSupport
       "FOUNDRY_RESOURCE_GROUP_NAME" => { source: :azd },
       "FOUNDRY_ENDPOINT"         => { source: :azd },
       "MODEL_DEPLOYMENT_NAME" => { source: :azd },
-      "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/foo-bar-example/" },
+      "FRONTEND_URL"             => { source: :azd, default: "https://ghworkacc.github.io/static-site-foo-bar/" },
       "ADDITIONAL_SPA_REDIRECT"  => { source: :azd, default: "" },
       "AZURE_RESOURCE_GROUP"     => { source: :azd },
       # --- set by the postprovision hook (Provisioning::RegisterSpaApp) ---

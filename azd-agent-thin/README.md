@@ -26,7 +26,7 @@ This repository assumes you have an existing Foundry account you plan to deploy 
 azd config set alpha.deployment.stacks on  
 
 azd env set FOUNDRY_RESOURCE_GROUP_NAME existing-foundry-rg
-azd env set FRONTEND_URL "https://gh-handle.github.com/foo-bar-example/"
+azd env set FRONTEND_URL "https://gh-handle.github.com/static-site-foo-bar/"
 azd env set ADDITIONAL_SPA_REDIRECT "http://localhost:5173"
 ```
 
@@ -39,8 +39,6 @@ cd frontend
 pnpm install
 pnpm dev       # http://localhost:5173
 ```
-
-
 
 ## Requirements
 
